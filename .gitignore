@@ -1,0 +1,14 @@
+# Secrets: never commit the real settings file
+backend/.env
+.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Logs and local files
+*.log
+launcher/launcher.log
+.vscode/

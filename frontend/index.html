@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ApexWealth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app-shell" style="display:none;">
+  <header>
+    <h1>ApexWealth</h1>
+    <div id="user-info"></div>
+  </header>
+  <nav id="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="market">Market</button>
+    <button data-tab="pnl">Profit &amp; Loss</button>
+    <button data-tab="trade">Trade</button>
+    <button data-tab="targets">Target Allocations</button>
+    <button data-tab="alerts">Alerts</button>
+  </nav>
+
+  <main>
+    <div id="tab-dashboard" class="tab active">
+      <div class="card">
+        <h2>Portfolio Summary</h2>
+        <div id="summary-stats" class="grid"></div>
+      </div>
+      <div class="card">
+        <h2>Sector Allocation (current vs. target)</h2>
+        <p class="muted" style="margin-top:-6px;">Share of your invested value — cash is not counted.</p>
+        <div id="sector-bars"></div>
+      </div>
+      <div class="card">
+        <h2>Holdings</h2>
+        <table>
+          <thead><tr><th>Ticker</th><th>Company</th><th>Sector</th><th>Qty</th><th>Price</th><th>Market Value</th></tr></thead>
+          <tbody id="holdings-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-market" class="tab">
+      <div class="card">
+        <div class="card-head">
+          <h2>Live Market</h2>
+          <span class="muted" id="market-updated"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="market">
+            <thead><tr>
+              <th>Ticker</th><th>Company</th><th>Sector</th>
+              <th class="num">Price</th><th class="num">Last tick</th>
+              <th class="num" id="market-window-head">Trend</th><th>Chart</th>
+            </tr></thead>
+            <tbody id="market-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-pnl" class="tab">
+      <div class="card">
+        <h2>Profit &amp; Loss</h2>
+        <div id="pnl-stats" class="grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>By Stock</h2>
+          <span class="muted">Average-cost method · updates live with prices</span>
+        </div>
+        <div class="table-scroll">
+          <table class="market">
+            <thead><tr>
+              <th>Ticker</th><th>Company</th><th class="num">Shares</th>
+              <th class="num">Avg cost</th><th class="num">Price</th>
+              <th class="num">Invested</th><th class="num">Market value</th>
+              <th class="num">Unrealized P/L</th><th class="num">Realized P/L</th><th class="num">Total P/L</th>
+            </tr></thead>
+            <tbody id="pnl-body"></tbody>
+            <tfoot id="pnl-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-trade" class="tab">
+      <div class="card">
+        <h2>Place an Order</h2>
+        <div id="trade-msg"></div>
+        <form class="inline" id="order-form">
+          <label>Stock
+            <select id="order-stock"></select>
+          </label>
+          <label>Side
+            <select id="order-type">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </label>
+          <label>Quantity
+            <input type="number" id="order-qty" data-db="Orders.quantity" min="1" value="1" required>
+          </label>
+          <button class="primary" type="submit">Submit Order</button>
+        </form>
+        <p class="muted" id="stock-price-hint"></p>
+      </div>
+      <div class="card">
+        <h2>Order History</h2>
+        <table>
+          <thead><tr><th>Time</th><th>Ticker</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-targets" class="tab">
+      <div class="card">
+        <h2>Set a Target Allocation</h2>
+        <div id="target-msg"></div>
+        <form class="inline" id="target-form">
+          <label>Sector
+            <select id="target-sector"></select>
+          </label>
+          <label>Target %
+            <input type="number" id="target-percent" data-db="Target_Allocations.target_percent" min="0" max="100" step="0.01" value="30" required>
+          </label>
+          <label>Tolerance %
+            <input type="number" id="target-tolerance" data-db="Target_Allocations.tolerance_percent" min="0" step="0.01" value="5">
+          </label>
+          <button class="primary" type="submit">Save Target</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Your Targets</h2>
+        <table>
+          <thead><tr><th>Sector</th><th>Target %</th><th>Tolerance %</th><th></th></tr></thead>
+          <tbody id="targets-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-alerts" class="tab">
+      <div class="card">
+        <div class="card-head">
+          <h2>Suggested Trades</h2>
+          <button class="primary" type="button" id="execute-suggestions" hidden>Execute suggested trades</button>
+        </div>
+        <div id="suggest-msg"></div>
+        <div id="suggest-body"></div>
+      </div>
+      <div class="card">
+        <h2>Rebalancing Alerts</h2>
+        <table>
+          <thead><tr><th>Time</th><th>Sector</th><th>Target %</th><th>Actual %</th><th>Drift</th></tr></thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="auth-shell">
+  <div class="card" id="auth-card">
+    <h2 id="auth-title">Log in to ApexWealth</h2>
+    <div id="auth-msg"></div>
+    <form id="auth-form">
+      <label id="auth-fullname-row" hidden style="flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:#64748b;">
+        Full name
+        <input type="text" id="auth-fullname" data-db="Users.full_name" maxlength="150">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:#64748b;">
+        Username
+        <input type="text" id="auth-username" data-db="Users.username" required>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px;margin-bottom:14px;font-size:13px;color:#64748b;">
+        Password
+        <input type="password" id="auth-password" required>
+      </label>
+      <label id="auth-confirm-row" hidden style="flex-direction:column;gap:4px;margin-bottom:14px;font-size:13px;color:#64748b;">
+        Confirm password
+        <input type="password" id="auth-password-confirm">
+      </label>
+      <button class="primary" type="submit" style="width:100%;" id="auth-submit">Log In</button>
+    </form>
+    <div class="switch">
+      <span id="auth-switch-text">Don't have an account? <a id="auth-switch-link">Register</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- Allocation warning shown before a trade that would push a sector off target -->
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">This trade goes against your target allocation</h2>
+    <div id="confirm-body"></div>
+    <div class="modal-actions">
+      <button type="button" id="confirm-cancel">Cancel</button>
+      <button type="button" class="primary danger" id="confirm-ok">Place order anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- New rebalancing alert(s), shown once each until dismissed -->
+<div class="modal-backdrop" id="alert-modal" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="alert-modal-title">
+    <h2 id="alert-modal-title">Rebalancing alert</h2>
+    <div id="alert-modal-body"></div>
+    <div class="modal-actions">
+      <button type="button" id="alert-modal-view">View alerts</button>
+      <button type="button" class="primary" id="alert-modal-ok">OK</button>
+      <button type="button" class="primary" id="alert-modal-execute" hidden>Execute suggested trades</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
